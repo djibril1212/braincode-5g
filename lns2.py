@@ -90,7 +90,8 @@ def repair(sol, freed, region_hosts, rng, noise, w):
     def evaluate(h, t):
         rad, cap, _, _ = TYPES[t]
         hx, hy = h
-        cand = [i for i in city.near(hx, hy, rad) if i in free]
+        r2 = rad * rad
+        cand = [i for i in free if (city.x[i] - hx) ** 2 + (city.y[i] - hy) ** 2 <= r2]
         if not cand:
             return 0, []
         cand.sort(key=lambda i: (-w[i] / (max(city.p[i]) + 1),
@@ -212,8 +213,8 @@ def run(name, seconds, seed):
             hosts.update(city.near(city.x[i], city.y[i], 150 if dense else 300))
         for i in rng.sample(freed, min(len(freed), 6 if not dense else 2)):
             hosts.update(city.near(city.x[i], city.y[i], 400))
-        if dense and len(hosts) > 250:
-            hosts = set(rng.sample(sorted(hosts), 250))
+        if dense and len(hosts) > 600:
+            hosts = set(rng.sample(sorted(hosts), 600))
         hosts = {(city.x[h], city.y[h]) for h in hosts}
         # quelques sites hors bâtiment : milieux de paires proches
         if offsite:
