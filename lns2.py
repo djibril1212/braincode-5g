@@ -82,6 +82,39 @@ class Snapshot:
                 sol.owner[i] = k
 
 
+BAL = os.environ.get("PACK") == "bal"
+
+
+def pack_bal(city, cand, cap, w):
+    """Remplissage équilibré : à chaque pas, le bâtiment dont le profil
+    (pleines/creuses/nuit) colle le mieux à la capacité restante."""
+    R = [cap, cap, cap]
+    left = list(cand)
+    chosen = []
+    gain = 0
+    while left:
+        best = None
+        bs = -1.0
+        for i in left:
+            p = city.p[i]
+            if p[0] > R[0] or p[1] > R[1] or p[2] > R[2]:
+                continue
+            m = max(p) + 1
+            sr = R[0] + R[1] + R[2] + 1
+            sc = w[i] * (p[0] * R[0] + p[1] * R[1] + p[2] * R[2]) / (m * sr)
+            if sc > bs:
+                bs = sc
+                best = i
+        if best is None:
+            break
+        p = city.p[best]
+        R[0] -= p[0]; R[1] -= p[1]; R[2] -= p[2]
+        chosen.append(best)
+        gain += w[best]
+        left.remove(best)
+    return gain, chosen
+
+
 def repair(sol, freed, region_hosts, rng, noise, w):
     city = sol.city
     free = set(freed)
@@ -94,6 +127,8 @@ def repair(sol, freed, region_hosts, rng, noise, w):
         cand = [i for i in free if (city.x[i] - hx) ** 2 + (city.y[i] - hy) ** 2 <= r2]
         if not cand:
             return 0, []
+        if BAL and len(cand) <= 60:
+            return pack_bal(city, cand, cap, w)
         cand.sort(key=lambda i: (-w[i] / (max(city.p[i]) + 1),
                                  (city.x[i] - hx) ** 2 + (city.y[i] - hy) ** 2))
         l0 = l1 = l2 = 0
@@ -173,7 +208,12 @@ def run(name, seconds, seed):
     global _snap
     txt = open(os.path.join("datasets", name + ".json")).read()
     city = City(json.loads(txt))
-    sol = Sol(city, load_best(name, city))
+    if os.environ.get("START") == "fresh":
+        from solver import greedy, local_search
+        sol = Sol(city, greedy(city, random.Random(seed), float(os.environ.get("GNOISE", "0"))))
+        local_search(sol, 30, random.Random(seed))
+    else:
+        sol = Sol(city, load_best(name, city))
     rng = random.Random(seed)
     w = [solo_cost(city.p[i]) for i in range(city.n)]
     cur = sol.total()

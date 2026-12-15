@@ -65,6 +65,8 @@ class City:
 
 def solo_cost(pop):
     m = max(pop)
+    if os.environ.get("W") == "load":
+        return m + 300
     return min(TYPES[t][2] for t in TYPES if TYPES[t][1] >= m)
 
 
