@@ -19,11 +19,14 @@ from solver import (City, Sol, TYPES, TYPE_NAMES, DATASETS, solo_cost, fits,
                     try_remove, try_resite, try_merge, try_swap_shift)
 
 
+def best_file(name):
+    """Fichier le moins cher de solutions/ pour cette ville (il peut y en avoir plusieurs après un git pull)."""
+    fs = [f for f in os.listdir("solutions") if f.startswith(name + "_best_") and f.endswith(".json")]
+    return min(fs, key=lambda f: int(f.rsplit("_", 1)[1].split(".")[0])) if fs else None
+
+
 def load_best(name, city):
-    best = None
-    for f in os.listdir("solutions"):
-        if f.startswith(name + "_best_"):
-            best = f
+    best = best_file(name)
     data = json.load(open(os.path.join("solutions", best)))
     idx = {bid: i for i, bid in enumerate(city.ids)}
     ants = [[a["type"], a["x"], a["y"], [idx[b] for b in a["buildings"]]]
@@ -40,18 +43,16 @@ def save_json(name, out, txt):
     if not ok:
         print("INVALID", msg, flush=True)
         return None
-    prev = None
-    for f in os.listdir("solutions"):
-        if f.startswith(name + "_best_"):
-            prev = f
+    prev = best_file(name)
     pc = int(prev.rsplit("_", 1)[1].split(".")[0]) if prev else None
     if pc is None or cost < pc:
         tmp = os.path.join("solutions", f".{name}.tmp")
         with open(tmp, "w") as f:
             json.dump(out, f)
         os.replace(tmp, os.path.join("solutions", f"{name}_best_{cost}.json"))
-        if prev:
-            os.remove(os.path.join("solutions", prev))
+        for f in os.listdir("solutions"):
+            if f.startswith(name + "_best_") and f != f"{name}_best_{cost}.json":
+                os.remove(os.path.join("solutions", f))
     return cost
 
 

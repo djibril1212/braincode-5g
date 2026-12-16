@@ -18,7 +18,8 @@ def best_costs():
     for f in os.listdir("solutions"):
         m = re.match(r"(\d)_.*_best_(\d+)\.json$", f)
         if m:
-            out[int(m.group(1))] = int(m.group(2))
+            k, c = int(m.group(1)), int(m.group(2))
+            out[k] = min(c, out.get(k, c))
     return out
 
 
