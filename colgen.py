@@ -111,6 +111,9 @@ def main(n, rounds=30, secs=600):
                 if bestS and len(bestS) >= 2:
                     added += add(bestS, cost * 1000, typ, hx, hy)
         print(f'tour {rd}: LP {lpval:,.0f}  colonnes {len(cols)}  +{added}  ({time.time() - t0:.0f}s)', flush=True)
+        import pickle
+        pickle.dump((cols, hint), open(f'/tmp/cols_{n}.tmp', 'wb'))
+        os.replace(f'/tmp/cols_{n}.tmp', f'/tmp/cols_{n}.pkl')
         if added == 0:
             break
 
