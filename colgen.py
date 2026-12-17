@@ -16,7 +16,7 @@ import sys
 import time
 
 import numpy as np
-from ortools.linear_solver import pywraplp
+import highspy
 from ortools.sat.python import cp_model
 from scipy.spatial import cKDTree
 
@@ -69,17 +69,23 @@ def main(n, rounds=30, secs=600):
 
     for rd in range(rounds):
         keys = list(cols)
-        lp = pywraplp.Solver.CreateSolver('GLOP')
-        v = [lp.NumVar(0, 1, '') for _ in keys]
-        cover = [[] for _ in range(N)]
+        h = highspy.Highs()
+        h.setOptionValue('output_flag', False)
+        h.setOptionValue('solver', 'ipm')
+        h.setOptionValue('run_crossover', 'off')
+        nc = len(keys)
+        h.addVars(nc, np.zeros(nc), np.ones(nc))
+        h.changeColsCost(nc, np.arange(nc, dtype=np.int32), np.array([cols[S][0] / 1000.0 for S in keys]))
+        rows = [[] for _ in range(N)]
         for k, S in enumerate(keys):
             for i in S:
-                cover[i].append(v[k])
-        cons = [lp.Add(sum(cover[i]) >= 1) for i in range(N)]
-        lp.Minimize(sum(cols[S][0] / 1000.0 * v[k] for k, S in enumerate(keys)))
-        lp.Solve()
-        lpval = lp.Objective().Value() * 1000
-        pi = np.array([c.dual_value() for c in cons])
+                rows[i].append(k)
+        for i in range(N):
+            r = np.array(rows[i], dtype=np.int32)
+            h.addRow(1.0, highspy.kHighsInf, len(r), r, np.ones(len(r)))
+        h.run()
+        lpval = h.getInfo().objective_function_value * 1000
+        pi = np.array(h.getSolution().row_dual)
         added = 0
         for h, (hx, hy) in enumerate(hosts):
             on = (hx, hy) in onb
