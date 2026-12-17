@@ -15,7 +15,8 @@ import random
 import sys
 import time
 
-from ortools.sat.python import cp_model
+import highspy
+import numpy as np
 from scipy.spatial import cKDTree
 
 from lns2 import best_file, save_json
@@ -88,30 +89,36 @@ def main(n, total, size, seed):
             add(a[3], (cost_of(a), a[0], a[1], a[2]))
             hint.append(frozenset(a[3]))
         keys = list(cols)
-        m = cp_model.CpModel()
-        v = [m.NewBoolVar('') for _ in keys]
-        cover = {i: [] for i in F}
+        hs = set(hint)
+        h = highspy.Highs()
+        h.setOptionValue('output_flag', False)
+        h.setOptionValue('time_limit', float(os.environ.get('TL', 40)))
+        h.setOptionValue('threads', 4)
+        nc = len(keys)
+        h.addVars(nc, np.zeros(nc), np.ones(nc))
+        h.changeColsCost(nc, np.arange(nc, dtype=np.int32), np.array([cols[S][0] / 1000.0 for S in keys]))
+        h.changeColsIntegrality(nc, np.arange(nc, dtype=np.int32), np.array([highspy.HighsVarType.kInteger] * nc))
+        pos = {i: r for r, i in enumerate(F)}
+        rows = [[] for _ in F]
         for k, S in enumerate(keys):
             for i in S:
-                cover[i].append(v[k])
-        for i in F:
-            m.AddBoolOr(cover[i])
-        m.Minimize(sum(cols[S][0] // 1000 * v[k] for k, S in enumerate(keys)))
-        hs = set(hint)
-        for k, S in enumerate(keys):
-            m.AddHint(v[k], S in hs)
-        s = cp_model.CpSolver()
-        s.parameters.max_time_in_seconds = 30
-        s.parameters.num_workers = 2
-        st = s.Solve(m)
-        if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            continue
-        new = int(s.ObjectiveValue()) * 1000
+                rows[pos[i]].append(k)
+        for r in rows:
+            r = np.array(r, dtype=np.int32)
+            h.addRow(1.0, highspy.kHighsInf, len(r), r, np.ones(len(r)))
+        sol = highspy.HighsSolution()
+        sol.col_value = [1.0 if S in hs else 0.0 for S in keys]
+        sol.value_valid = True
+        h.setSolution(sol)
+        h.run()
+        xv = h.getSolution().col_value
+        new = int(round(h.getInfo().objective_function_value)) * 1000
         if new >= old:
-            if it % 5 == 0:
-                print(f'tour {it}: {len(F)} bât, {len(keys)} groupes, rien ({s.StatusName(st)})', flush=True)
+            if True:
+                print(f'tour {it}: {len(F)} bât, {len(keys)} groupes, rien (borne {h.getInfo().mip_dual_bound * 1000:,.0f}, avant {old:,})', flush=True)
             continue
-        chosen = sorted((keys[k] for k in range(len(keys)) if s.Value(v[k])), key=len, reverse=True)
+        sel = [k for k in range(nc) if xv[k] > 0.5]
+        chosen = sorted((keys[k] for k in sel), key=len, reverse=True)
         done, newants = set(), []
         for S in chosen:
             mem = [i for i in S if i not in done]
