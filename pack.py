@@ -3,8 +3,9 @@
 Recompile le binaire si besoin, part de solutions/<ville>_best_*.json, et toutes les 20 s
 vérifie la sortie avec score_function puis l'enregistre dans solutions/ si elle est moins chère.
 
-Usage : python3 pack.py <ville> [secondes] [graine] [maxIter] [perturbations] [pUpgrade] [pPair]
+Usage : python3 pack.py <ville> [secondes] [graine] [paramètres de pack...]
 """
+import fcntl
 import glob
 import json
 import os
@@ -21,7 +22,7 @@ def main():
     n = int(sys.argv[1])
     secs = int(sys.argv[2]) if len(sys.argv) > 2 else 600
     seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-    extra = sys.argv[4:8]
+    extra = sys.argv[4:]
     here = os.path.dirname(os.path.abspath(__file__))
     os.chdir(here)
     exe = os.path.join(here, 'pack')
@@ -65,7 +66,10 @@ def main():
                 continue
             v = list(map(int, line.split()))
             ants.append({'type': TYPES[v[0]], 'x': v[1], 'y': v[2], 'buildings': [ids[i] for i in v[4:]]})
-        cost = save_json(name, {'antennas': ants}, txt)
+        # verrou : plusieurs pack.py peuvent tourner sur la même ville sans s'effacer leurs fichiers
+        with open(f'logs/.{name}.lock', 'w') as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            cost = save_json(name, {'antennas': ants}, txt)
         print(f'[pack {name}] vérifié : {cost:,}' if cost else f'[pack {name}] SORTIE INVALIDE', flush=True)
 
     try:

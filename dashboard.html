@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5G or not 5G, équipe 12</title>
+<style>
+:root {
+  color-scheme: dark;
+  --night: #0C1230;
+  --panel: #121A3D;
+  --panel-2: #18214D;
+  --line: #232C5C;
+  --axis: #3A4479;
+  --ink: #EEF1FF;
+  --ink-2: #A6AED3;
+  --ink-3: #8189B6;
+  --us: #D28C1E;
+  --us-hi: #FFC266;
+  --us-wash: rgba(210, 140, 30, .13);
+  --calc: #4F8DF0;
+  --rival: #66709F;
+  --good: #53C556;
+  --display: "Avenir Next Condensed", "Avenir Next", "Arial Narrow", sans-serif;
+  --text: "Avenir Next", "Avenir", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--night); color: var(--ink); }
+body { font: 15px/1.5 var(--text); -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+h2 { font: 600 30px/1.1 var(--display); margin: 0; letter-spacing: .005em; }
+p { margin: 0; }
+button {
+  font: 500 14px/1 var(--text); color: var(--ink); background: transparent;
+  border: 1px solid var(--axis); border-radius: 999px; padding: 9px 14px; cursor: pointer;
+}
+button:hover { background: var(--panel-2); border-color: var(--ink-3); }
+:focus-visible { outline: 2px solid var(--us-hi); outline-offset: 3px; }
+
+/* ---------- barre du haut ---------- */
+.top {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 32px;
+  max-width: 1480px; margin: 0 auto; padding: 22px 40px 8px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand svg { width: 34px; height: 34px; }
+.brand strong { display: block; font: 600 22px/1 var(--display); }
+.brand span { color: var(--ink-2); font-size: 13px; }
+.clock { text-align: right; }
+.clock .lbl { color: var(--ink-2); font-size: 13px; display: block; }
+.clock strong { font: 600 26px/1.1 var(--display); }
+.nightbar { margin-top: 6px; width: 230px; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin-left: auto; }
+.nightbar i { display: block; height: 100%; background: var(--ink-3); border-radius: 4px; }
+.live { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.live .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 rgba(83,197,86,.6); animation: beat 2.4s infinite; }
+.live.off .dot { background: #DC3C3D; animation: none; }
+@keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(83,197,86,.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(83,197,86,0); } }
+
+/* ---------- grille ---------- */
+main {
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px 44px;
+  max-width: 1480px; margin: 0 auto; padding: 8px 40px 56px;
+}
+.hero { grid-column: 1; grid-row: 1; }
+.race { grid-column: 2; grid-row: 1 / span 2; }
+.climb { grid-column: 1; grid-row: 2; }
+.cities { grid-column: 1; grid-row: 3; align-self: start; }
+.journal { grid-column: 2; grid-row: 3; align-self: start; }
+.runs { grid-column: 1 / -1; grid-row: 4; }
+main > section { min-width: 0; }
+#runs { overflow-x: auto; }
+.surface { background: var(--panel); border-radius: 18px; padding: 24px 26px; }
+.sub { color: var(--ink-2); margin-top: 6px; max-width: 70ch; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
+
+/* ---------- héros ---------- */
+.hero { position: relative; padding: 26px 0 8px; overflow: hidden; min-height: 380px; }
+.hero .lede { color: var(--ink-2); font-size: 16px; position: relative; }
+.odo {
+  display: flex; align-items: flex-end; position: relative;
+  font: 700 clamp(68px, 9.6vw, 140px)/1 var(--display); letter-spacing: -.012em;
+  font-variant-numeric: tabular-nums; margin: 6px 0 4px;
+}
+.odo .d { display: inline-block; height: 1em; overflow: hidden; }
+.odo .strip { display: flex; flex-direction: column; transition: transform 1.4s cubic-bezier(.16, .84, .24, 1); }
+.odo .strip span { display: block; height: 1em; }
+.odo .sep { display: inline-block; width: .16em; }
+.odo .unit { font: 500 .2em/1 var(--text); color: var(--ink-2); margin: 0 0 .5em .5em; letter-spacing: 0; }
+.rankline { display: flex; align-items: baseline; gap: 14px; position: relative; }
+.rank { font: 700 64px/1 var(--display); }
+.rank sup { font-size: .42em; vertical-align: .95em; margin-left: 2px; }
+.rankline .of { color: var(--ink-2); font-size: 17px; }
+.hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px 36px; margin-top: 26px; position: relative; max-width: 860px; }
+.goal .big, .cushion .big { font: 600 34px/1.05 var(--display); }
+.goal p, .cushion p { color: var(--ink-2); margin-top: 4px; }
+.goal ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; max-width: 420px; }
+.goal li { display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.goal li b { font: 600 19px/1 var(--display); }
+.goal li .pct { color: var(--ink-3); font-size: 13px; }
+.pending-note { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px; background: var(--us-wash); border: 1px solid rgba(210,140,30,.45); }
+.pending-note.done { background: transparent; border-color: var(--line); color: var(--ink-2); }
+.pending-note .icon { font-size: 18px; }
+.ranges { position: absolute; right: -150px; top: 14px; width: 470px; height: 470px; pointer-events: none; }
+.ranges circle { fill: none; stroke: rgba(238, 241, 255, .07); stroke-width: 1; }
+.ranges text { fill: rgba(238, 241, 255, .28); font: 500 11px var(--text); text-anchor: middle; }
+.ranges .burst { stroke: var(--us-hi); stroke-width: 2; opacity: 0; transform-origin: 235px 235px; }
+.ranges .burst.go { animation: burst 2.6s cubic-bezier(.2, .7, .3, 1); }
+.ranges .burst.go.b2 { animation-delay: .45s; }
+@keyframes burst { 0% { transform: scale(.05); opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+
+/* ---------- classement ---------- */
+.race { padding-top: 26px; }
+.race .sub { margin-bottom: 16px; font-size: 13px; }
+#ladder { list-style: none; margin: 0; padding: 0; position: relative; }
+#ladder::before { content: ""; position: absolute; left: 52px; top: 8px; bottom: 8px; width: 2px; background: var(--line); border-radius: 2px; }
+#ladder li {
+  position: relative; display: grid; grid-template-columns: 26px 26px 1fr auto; grid-template-rows: auto auto;
+  column-gap: 8px; align-items: center; padding: 8px 12px 8px 6px; border-radius: 12px;
+}
+#ladder .pos { color: var(--ink-3); text-align: right; font: 600 16px/1 var(--display); grid-row: 1 / span 2; }
+#ladder .mark { width: 10px; height: 10px; border-radius: 50%; background: var(--rival); box-shadow: 0 0 0 3px var(--night); justify-self: center; grid-row: 1 / span 2; z-index: 1; }
+#ladder .who { font-weight: 500; }
+#ladder .sc { text-align: right; font: 600 18px/1.2 var(--display); }
+#ladder .gap { grid-column: 3 / -1; color: var(--ink-3); font-size: 12px; text-align: right; }
+#ladder li.us { background: var(--us-wash); }
+#ladder li.us .mark { background: var(--us); width: 14px; height: 14px; box-shadow: 0 0 0 3px var(--night), 0 0 18px 2px rgba(255, 194, 102, .55); }
+#ladder li.us .pos, #ladder li.us .gap { color: var(--ink); }
+#ladder li.far { opacity: .55; }
+
+/* ---------- courbe ---------- */
+.chart-wrap { position: relative; }
+#chart svg { display: block; width: 100%; height: 300px; overflow: visible; }
+#chart .grid line { stroke: var(--line); stroke-width: 1; }
+#chart .tick { fill: var(--ink-3); font: 12px var(--text); font-variant-numeric: tabular-nums; }
+#chart .base { stroke: var(--axis); }
+#chart .rival line { stroke: var(--rival); stroke-width: 1.5; stroke-dasharray: 3 5; }
+#chart .rival.target line { stroke: var(--ink-2); stroke-dasharray: 6 4; }
+#chart .rival text { fill: var(--ink-2); font: 12px var(--text); }
+#chart .rival.target text { fill: var(--ink); font-weight: 600; }
+#chart .line { fill: none; stroke: var(--us); stroke-width: 2.25; stroke-linejoin: round; }
+#chart .now { fill: var(--us); stroke: var(--panel); stroke-width: 2; }
+#chart .halo { fill: none; stroke: var(--us-hi); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: halo 2.8s infinite; }
+@keyframes halo { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3.2); opacity: 0; } }
+#chart .cross { stroke: var(--ink-3); stroke-width: 1; }
+#chart .hov { fill: var(--us); stroke: var(--panel); stroke-width: 2; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--night); border: 1px solid var(--axis);
+  border-radius: 10px; padding: 8px 11px; font-size: 13px; line-height: 1.35; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35); opacity: 0; transition: opacity .12s;
+}
+.tip.on { opacity: 1; }
+.tip b { font: 600 18px/1.2 var(--display); display: block; }
+.tip span { color: var(--ink-2); }
+table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.data th { text-align: left; color: var(--ink-3); font-weight: 500; font-size: 12px; padding: 6px 10px; border-bottom: 1px solid var(--axis); }
+table.data td { padding: 7px 10px; border-bottom: 1px solid var(--line); }
+table.data .r { text-align: right; }
+
+/* ---------- villes ---------- */
+.city-head, .city {
+  display: grid; align-items: center; gap: 16px;
+  grid-template-columns: 46px 92px minmax(118px, 1fr) minmax(130px, 1.2fr) 112px 124px 150px;
+}
+.city-head { color: var(--ink-3); font-size: 12px; padding: 0 0 8px; border-bottom: 1px solid var(--axis); }
+.city { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.city:last-of-type { border-bottom: 0; }
+.city .nm b { display: block; font: 600 22px/1 var(--display); }
+.city .nm span { color: var(--ink-3); font-size: 13px; }
+.city .cost b { display: block; font: 600 21px/1.1 var(--display); }
+.city .cost span, .city .night span { color: var(--ink-3); font-size: 12px; }
+.lost .bar { height: 10px; background: var(--line); border-radius: 0 4px 4px 0; }
+.lost .bar i { display: block; height: 100%; background: var(--us); border-radius: 0 4px 4px 0; }
+.lost .val { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-top: 6px; }
+.lost .val b { font: 600 17px/1 var(--display); }
+.lost .val span { color: var(--ink-3); font-size: 12px; text-align: right; }
+.night b { display: block; font: 600 17px/1.15 var(--display); color: var(--good); }
+.night b.none { color: var(--ink-3); font: 500 14px var(--text); }
+.spark { display: block; width: 124px; height: 42px; overflow: visible; }
+.spark path { fill: none; stroke: var(--us); stroke-width: 2; stroke-linejoin: round; }
+.spark circle { fill: var(--us); stroke: var(--panel); stroke-width: 2; }
+.sub-state { display: grid; gap: 6px; justify-items: start; }
+.sub-state .wait { color: var(--us-hi); font-weight: 600; font-size: 14px; }
+.sub-state .ok { color: var(--ink-2); font-size: 14px; }
+.sub-state button { padding: 7px 12px; font-size: 13px; }
+.maxed { color: var(--ink-2); font-size: 14px; padding-top: 14px; }
+
+.ant { width: 46px; height: 46px; overflow: visible; }
+.ant .mast { stroke: var(--ink-2); stroke-width: 2; fill: none; stroke-linecap: round; }
+.ant .tip0 { fill: var(--ink-2); }
+.ant .wave { stroke: var(--ink-3); stroke-width: 2; fill: none; stroke-linecap: round; opacity: .35; }
+.ant.on .wave { stroke: var(--calc); animation: wave 2.4s infinite; }
+.ant.on .w2 { animation-delay: .4s; }
+@keyframes wave { 0%, 100% { opacity: .2; } 35% { opacity: 1; } }
+.ant .burst { fill: none; stroke: var(--us-hi); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ant.pulse .burst { animation: antburst 2s cubic-bezier(.2, .7, .3, 1); }
+@keyframes antburst { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(7); opacity: 0; } }
+.dots { display: flex; gap: 4px; margin-top: 4px; justify-content: center; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--calc); }
+
+/* ---------- journal ---------- */
+.journal ol { list-style: none; margin: 0; padding: 0; }
+.journal li { display: grid; grid-template-columns: 46px 1fr auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.journal li:last-child { border-bottom: 0; }
+.journal .t { color: var(--ink-3); font-size: 13px; }
+.journal .what b { font-weight: 600; }
+.journal .what span { display: block; color: var(--ink-3); font-size: 12px; }
+.journal .g { font: 600 17px/1 var(--display); color: var(--good); text-align: right; }
+.journal li.fresh { animation: fresh 3s ease-out; }
+@keyframes fresh { 0% { background: var(--us-wash); } 100% { background: transparent; } }
+.empty { color: var(--ink-2); padding: 10px 0; }
+
+/* ---------- calculs ---------- */
+.runs table.data td { vertical-align: middle; }
+.runs .city-tag { font: 600 18px/1 var(--display); }
+.pass { min-width: 210px; }
+.pass .track { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.pass .track i { display: block; height: 100%; background: var(--calc); border-radius: 0 4px 4px 0; transition: width 1s linear; }
+.pass span { display: block; color: var(--ink-3); font-size: 12px; margin-top: 4px; }
+.rec { color: var(--us-hi); font-size: 12px; margin-left: 6px; }
+.cpu { display: inline-flex; align-items: center; gap: 6px; }
+.cpu i { display: inline-block; width: 34px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.cpu i b { display: block; height: 100%; background: var(--calc); }
+
+footer { max-width: 1480px; margin: 0 auto; padding: 0 40px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; color: var(--ink-3); font-size: 13px; }
+dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--axis); border-radius: 18px; padding: 24px; width: min(720px, 92vw); }
+dialog::backdrop { background: rgba(5, 8, 24, .7); }
+dialog textarea { width: 100%; height: 260px; margin: 14px 0; background: var(--night); color: var(--ink); border: 1px solid var(--axis); border-radius: 10px; padding: 12px; font: 13px/1.4 var(--text); }
+dialog .row { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+dialog .msg { margin-right: auto; color: var(--ink-2); font-size: 13px; }
+.primary { background: var(--us); border-color: var(--us); color: #0C1230; font-weight: 600; }
+.primary:hover { background: var(--us-hi); border-color: var(--us-hi); }
+
+@media (max-width: 1180px) {
+  main { grid-template-columns: 1fr; }
+  .hero, .race, .climb, .cities, .journal, .runs { grid-column: 1; grid-row: auto; }
+  .ranges { opacity: .6; }
+}
+@media (max-width: 1000px) {
+  .city-head { display: none; }
+  .city { grid-template-columns: 46px 1fr 1fr; grid-template-areas: "a nm cost" "a lost lost" ". night spark" ". st st"; row-gap: 12px; }
+  .city .a { grid-area: a; align-self: start; } .city .nm { grid-area: nm; } .city .cost { grid-area: cost; }
+  .city .lost { grid-area: lost; } .city .night { grid-area: night; } .city .spark-cell { grid-area: spark; }
+  .city .sub-state { grid-area: st; }
+}
+@media (max-width: 700px) {
+  .top { grid-template-columns: 1fr; gap: 10px; padding: 18px 20px 4px; }
+  .clock { text-align: left; } .nightbar { margin-left: 0; }
+  main { padding: 8px 20px 40px; }
+  footer { padding: 0 20px 40px; }
+  .hero-grid { grid-template-columns: 1fr; }
+  h2 { font-size: 26px; }
+  .surface { padding: 20px 18px; }
+  .runs { overflow-x: auto; }
+  .ranges { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true" class="ant on">
+      <path class="wave" d="M17 11 A10 10 0 0 0 17 25 M31 11 A10 10 0 0 1 31 25"/>
+      <path class="wave w2" d="M12 6 A17 17 0 0 0 12 30 M36 6 A17 17 0 0 1 36 30"/>
+      <path class="mast" d="M24 18 L18 44 M24 18 L30 44 M20.5 34 H27.5"/>
+      <circle class="tip0" cx="24" cy="18" r="3"/>
+    </svg>
+    <div><strong>5G or not 5G</strong><span>BrainCode, équipe 12</span></div>
+  </div>
+  <div class="clock">
+    <span class="lbl">Fin du concours dans</span>
+    <strong id="countdown" class="num">…</strong>
+    <div class="nightbar" title="Temps écoulé depuis 20 h 14"><i id="nightFill" style="width:0"></i></div>
+  </div>
+  <div class="live" id="live" role="status"><span class="dot"></span><span id="liveText">Connexion…</span></div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="lede">
+    <svg class="ranges" viewBox="0 0 470 470" aria-hidden="true">
+      <circle cx="235" cy="235" r="220"/><circle cx="235" cy="235" r="82.5"/>
+      <circle cx="235" cy="235" r="55"/><circle cx="235" cy="235" r="27.5"/>
+      <text x="235" y="9">MaxRange, portée 400</text>
+      <text x="235" y="147">Density 150</text>
+      <text x="235" y="174">Spot 100</text>
+      <text x="235" y="202">Nano 50</text>
+      <circle class="burst" cx="235" cy="235" r="220"/>
+      <circle class="burst b2" cx="235" cy="235" r="220"/>
+    </svg>
+    <p class="lede" id="lede">Score si tu soumets tes meilleurs fichiers maintenant</p>
+    <div class="odo" id="odo" aria-live="polite"></div>
+    <div class="rankline"><span class="rank" id="rank"></span><span class="of" id="rankOf"></span></div>
+    <div class="hero-grid">
+      <div class="goal" id="goal"></div>
+      <div class="cushion" id="cushion"></div>
+      <div class="pending-note" id="pending" hidden></div>
+    </div>
+  </section>
+
+  <section class="race" aria-labelledby="race-h">
+    <h2 id="race-h">Le classement en direct</h2>
+    <p class="sub" id="lbNote"></p>
+    <ol id="ladder"></ol>
+  </section>
+
+  <section class="climb surface" aria-labelledby="climb-h">
+    <div class="head">
+      <div>
+        <h2 id="climb-h">La remontée depuis 20 h 14</h2>
+        <p class="sub">Notre score si tout était soumis. Les pointillés sont les autres équipes : chaque ligne franchie est une place gagnée.</p>
+      </div>
+      <button id="tableToggle" aria-pressed="false">Voir en tableau</button>
+    </div>
+    <div class="chart-wrap">
+      <div id="chart"></div>
+      <div class="tip" id="tip" role="tooltip"></div>
+    </div>
+    <div id="chartTable" hidden></div>
+  </section>
+
+  <section class="cities surface" aria-labelledby="cities-h">
+    <div class="head">
+      <div>
+        <h2 id="cities-h">Les villes</h2>
+        <p class="sub">Où l’on perd encore des points face au meilleur coût de chaque fichier.</p>
+      </div>
+    </div>
+    <div id="cities"></div>
+  </section>
+
+  <section class="journal surface" aria-labelledby="journal-h">
+    <div class="head"><h2 id="journal-h">Journal des gains</h2></div>
+    <ol id="journal"></ol>
+  </section>
+
+  <section class="runs surface" aria-labelledby="runs-h">
+    <div class="head">
+      <div>
+        <h2 id="runs-h">Calculs en cours</h2>
+        <p class="sub" id="runsSummary"></p>
+      </div>
+    </div>
+    <div id="runs"></div>
+  </section>
+</main>
+
+<footer>
+  <p id="foot">Lu sur ce Mac toutes les 3 s : dossier solutions, journaux de calcul et processus en cours.</p>
+  <button id="openLb">Coller un nouveau classement</button>
+</footer>
+
+<dialog id="lbDialog" aria-labelledby="lb-h">
+  <h2 id="lb-h">Mettre à jour le classement</h2>
+  <p class="sub">Colle ici le tableau copié depuis la page du concours (du # jusqu’à la dernière équipe), ou la réponse JSON de la page. Plus simple : enregistre cette réponse JSON dans le fichier text du projet, elle est relue toute seule. Notre ligne indique ce qui est déjà soumis.</p>
+  <textarea id="lbText" placeholder="#	EQUIPE	SCORE	DERNIÈRE SOUMISSION	SCORES PAR FICHIER…"></textarea>
+  <div class="row">
+    <span class="msg" id="lbMsg"></span>
+    <button id="lbCancel">Annuler</button>
+    <button id="lbSave" class="primary">Mettre à jour le classement</button>
+  </div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = n => Math.round(n).toLocaleString('fr-FR');
+const pts = (best, c) => Math.floor(1e6 * best / c);
+const ord = n => n === 1 ? '1re' : n + 'e';
+const ordH = n => n === 1 ? '1<sup>re</sup>' : n + '<sup>e</sup>';
+const hhmm = t => new Date(t * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const two = n => String(n).padStart(2, '0');
+const NAMES = { peaceful_village: 'Peaceful village', small_town: 'Small town', suburbia: 'Suburbia',
+                efrei: 'Efrei', isogrid: 'Isogrid', manhattan: 'Manhattan', final: 'Final' };
+function dur(s, withSec = true) {
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  if (h) return withSec ? `${h} h ${two(m)} min ${two(x)} s` : `${h} h ${two(m)} min`;
+  return withSec ? `${m} min ${two(x)} s` : `${m} min`;
+}
+function ago(s) {
+  if (s < 60) return 'à l’instant';
+  if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
+  return `il y a ${Math.floor(s / 3600)} h ${two(Math.floor(s % 3600 / 60))}`;
+}
+function list(arr) { return arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' et ' + arr[arr.length - 1]; }
+
+let S = null, skew = 0, prevBest = null, prevScore = null, hoverX = null, showTable = false;
+const nowT = () => Date.now() / 1000 + skew;
+
+/* ---------- modèle : scores recalculés comme la plateforme (arrondi à l'entier inférieur par fichier) ---------- */
+function model() {
+  const us = S.us, cur = {}, sub = {};
+  for (const c of S.cities) { cur[c.k] = c.best; sub[c.k] = c.submitted || c.best; }
+  const others = S.teams.filter(t => t.team !== us);
+  const othersMin = {}, leaderOf = {};
+  for (let k = 1; k <= 7; k++) {
+    othersMin[k] = Infinity;
+    for (const t of others) if (t.costs[k] < othersMin[k]) { othersMin[k] = t.costs[k]; leaderOf[k] = t.team; }
+  }
+  function board(ours) {
+    const rows = others.map(t => ({ team: t.team, costs: t.costs }));
+    rows.push({ team: us, costs: ours, us: true });
+    const best = {};
+    for (let k = 1; k <= 7; k++) best[k] = Math.min(...rows.map(r => r.costs[k]));
+    for (const r of rows) { r.score = 0; for (let k = 1; k <= 7; k++) r.score += pts(best[k], r.costs[k]); }
+    rows.sort((a, b) => b.score - a.score || (a.us ? 1 : b.us ? -1 : 0));
+    rows.forEach((r, i) => r.rank = i + 1);
+    return { rows, best, me: rows.find(r => r.us) };
+  }
+  const live = board(cur), shown = board(sub);
+  const cityPts = (k, c) => pts(Math.min(othersMin[k], c), c);
+
+  // courbe : score total à chaque baisse d'un meilleur coût
+  const H = S.history, ks = Object.keys(H).map(Number);
+  const times = new Set([S.start]);
+  for (const k of ks) for (const [t] of H[k]) if (t >= S.start) times.add(t);
+  const series = [...times].sort((a, b) => a - b).map(t => {
+    let tot = 0;
+    for (const k of ks) {
+      let c = H[k][0][1];
+      for (const [tt, cc] of H[k]) { if (tt <= t) c = cc; else break; }
+      tot += cityPts(k, c);
+    }
+    return [t, tot];
+  });
+  series.push([S.now, live.me.score]);
+  return { cur, sub, othersMin, leaderOf, live, shown, cityPts, series };
+}
+
+/* ---------- compteur à rouleaux ---------- */
+function odometer(el, value) {
+  const s = fmt(value);
+  if (el.dataset.len !== String(s.length)) {
+    el.innerHTML = '';
+    for (const ch of s) {
+      if (/\d/.test(ch)) {
+        const d = document.createElement('span'); d.className = 'd';
+        const st = document.createElement('span'); st.className = 'strip';
+        st.innerHTML = '0123456789'.split('').map(x => `<span>${x}</span>`).join('');
+        d.appendChild(st); el.appendChild(d);
+      } else { const sp = document.createElement('span'); sp.className = 'sep'; el.appendChild(sp); }
+    }
+    const u = document.createElement('span'); u.className = 'unit'; u.textContent = 'pts'; el.appendChild(u);
+    el.dataset.len = s.length;
+    el.getBoundingClientRect();
+  }
+  const strips = el.querySelectorAll('.strip'); let i = 0;
+  for (const ch of s) if (/\d/.test(ch)) strips[i++].style.transform = `translateY(${-Number(ch)}em)`;
+  el.setAttribute('aria-label', `${s} points`);
+}
+
+/* ---------- héros ---------- */
+function renderHero(M) {
+  const me = M.live.me, rows = M.live.rows, meS = M.shown.me;
+  odometer($('#odo'), me.score);
+  $('#rank').innerHTML = ordH(me.rank);
+  $('#rankOf').textContent = `sur ${rows.length} équipes, 7 000 000 au maximum`;
+  const above = rows[me.rank - 2], below = rows[me.rank];
+  if (above) {
+    const G = above.score - me.score + 1;
+    const needs = S.cities.map(c => {
+      const P = M.cityPts(c.k, c.best) + G;
+      if (P > 1e6) return null;
+      const target = Math.floor(Math.floor(1e6 * Math.min(M.othersMin[c.k], c.best) / P) / 1000) * 1000;
+      const eur = c.best - target;
+      return { k: c.k, eur, rel: eur / c.best };
+    }).filter(Boolean).sort((a, b) => a.eur - b.eur).slice(0, 4);
+    $('#goal').innerHTML = `<p class="big num">${fmt(G)} pts</p>
+      <p>pour passer ${ord(me.rank - 1)}, devant l’équipe ${above.team}. Un seul de ces gains suffit :</p>
+      <ul>${needs.map(n => `<li><span>Ville ${n.k}</span><b class="num">−${fmt(n.eur)} €</b>
+        <span class="pct num">${(100 * n.rel).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} % du coût</span></li>`).join('')}</ul>`;
+  } else {
+    $('#goal').innerHTML = `<p class="big">En tête</p><p>Personne devant. Chaque euro gagné creuse l’écart.</p>`;
+  }
+  $('#cushion').innerHTML = below
+    ? `<p class="big num">${fmt(me.score - below.score)} pts</p><p>d’avance sur l’équipe ${below.team}, ${ord(below.rank)}.</p>`
+    : `<p class="big">Dernier</p>`;
+  const pend = S.cities.filter(c => c.submitted && c.best < c.submitted);
+  const pn = $('#pending'); pn.hidden = false;
+  if (pend.length) {
+    pn.className = 'pending-note';
+    pn.innerHTML = `<span class="icon" aria-hidden="true">▲</span><p><b>À soumettre : ${pend.length > 1 ? 'villes' : 'ville'} ${list(pend.map(c => c.k))}, soit +${fmt(me.score - meS.score)} pts.</b>
+      Au classement affiché, tu es ${ord(meS.rank)} avec ${fmt(meS.score)}.</p>`;
+  } else {
+    pn.className = 'pending-note done';
+    pn.innerHTML = `<span class="icon" aria-hidden="true">✓</span><p>Tout est soumis. Au classement affiché : ${fmt(meS.score)} pts, ${ord(meS.rank)}.</p>`;
+  }
+}
+
+/* ---------- classement en échelle, réordonné en douceur ---------- */
+const ladderEls = new Map();
+function renderLadder(M) {
+  const ol = $('#ladder'), rows = M.live.rows, me = M.live.me;
+  const before = new Map();
+  ladderEls.forEach((li, team) => before.set(team, li.getBoundingClientRect().top));
+  rows.forEach((r, i) => {
+    let li = ladderEls.get(r.team);
+    if (!li) { li = document.createElement('li'); ladderEls.set(r.team, li); }
+    li.className = (r.us ? 'us' : '') + (r.rank > me.rank + 3 ? ' far' : '');
+    const up = rows[i - 1];
+    li.innerHTML = `<span class="pos">${r.rank}</span><span class="mark"></span>
+      <span class="who">${r.us ? 'Nous, équipe ' + r.team : 'Équipe ' + r.team}</span>
+      <span class="sc num">${fmt(r.score)}</span>
+      <span class="gap num">${up ? `${fmt(up.score - r.score)} pts sous l’équipe ${up.team}` : 'en tête'}</span>`;
+    ol.appendChild(li);
+  });
+  ladderEls.forEach((li, team) => { if (!rows.some(r => r.team === team)) { li.remove(); ladderEls.delete(team); } });
+  if (!reduced) ladderEls.forEach((li, team) => {
+    const b = before.get(team); if (b == null) return;
+    const d = b - li.getBoundingClientRect().top;
+    if (Math.abs(d) > 1) li.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }],
+      { duration: 1100, easing: 'cubic-bezier(.16,.84,.24,1)' });
+  });
+  $('#lbNote').textContent = `Les autres équipes viennent du classement collé le ${S.lbTime.replace(' ', ' à ')}. Notre ligne utilise nos meilleurs fichiers actuels.`;
+}
+
+/* ---------- courbe de remontée ---------- */
+function nice(x) { const e = 10 ** Math.floor(Math.log10(x)), f = x / e; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * e; }
+let chartGeo = null;
+function renderChart(M) {
+  const el = $('#chart'), W = Math.max(320, el.clientWidth), H = 300;
+  const m = { l: 82, r: 150, t: 16, b: 30 };
+  const ser = M.series, me = M.live.me, rows = M.live.rows;
+  const above = rows[me.rank - 2];
+  const x0 = S.start, x1 = S.now;
+  let lo = Math.min(...ser.map(p => p[1])), hi = Math.max(...ser.map(p => p[1]), above ? above.score : 0);
+  const pad = (hi - lo) * .08 || 1000; lo -= pad; hi += pad;
+  const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  let g = '';
+  const step = nice((hi - lo) / 4);
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step)
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${m.l - 10}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  const hs = (x1 - x0) > 10 * 3600 ? 2 : 1, d0 = new Date(x0 * 1000); d0.setMinutes(0, 0, 0);
+  let xt = '';
+  for (let t = d0.getTime() / 1000 + 3600; t < x1; t += 3600) {
+    if (new Date(t * 1000).getHours() % hs) continue;
+    xt += `<text class="tick" x="${X(t)}" y="${H - 8}" text-anchor="middle">${new Date(t * 1000).getHours()} h</text>`;
+  }
+  // autres équipes dans la fenêtre, étiquettes écartées pour ne pas se chevaucher
+  const riv = rows.filter(r => !r.us && r.score > lo && r.score < hi).map(r => ({ r, y: Y(r.score) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < riv.length; i++) riv[i].ly = Math.max(riv[i].y, (riv[i - 1].ly ?? riv[i - 1].y) + 15);
+  if (riv[0]) riv[0].ly = riv[0].y;
+  const rv = riv.map(({ r, y, ly }) => `<g class="rival${above && r.team === above.team ? ' target' : ''}">
+      <line x1="${m.l}" x2="${W - m.r + 4}" y1="${y}" y2="${y}"/>
+      <text x="${W - m.r + 10}" y="${(ly ?? y) + 4}">équipe ${r.team}, ${ord(r.rank)}${above && r.team === above.team ? ' : la cible' : ''}</text></g>`).join('');
+  let d = `M${X(ser[0][0])},${Y(ser[0][1])}`;
+  for (let i = 1; i < ser.length; i++) d += `H${X(ser[i][0])}V${Y(ser[i][1])}`;
+  const last = ser[ser.length - 1];
+  const area = `${d}V${H - m.b}H${X(ser[0][0])}Z`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score estimé de ${fmt(ser[0][1])} à ${fmt(last[1])} depuis 20 h 14">
+    <defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#D28C1E" stop-opacity=".28"/><stop offset="1" stop-color="#D28C1E" stop-opacity="0"/></linearGradient></defs>
+    <g class="grid">${g}</g>
+    <line class="base" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>
+    ${xt}${rv}
+    <path d="${area}" fill="url(#fade)"/>
+    <path class="line" d="${d}"/>
+    <line class="cross" id="cross" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>
+    <circle class="hov" id="hov" r="5" visibility="hidden"/>
+    ${reduced ? '' : `<circle class="halo" cx="${X(last[0])}" cy="${Y(last[1])}" r="5"/>`}
+    <circle class="now" cx="${X(last[0])}" cy="${Y(last[1])}" r="5.5"/>
+    <rect id="hit" x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent"/>
+  </svg>`;
+  chartGeo = { X, Y, x0, x1, m, W, H, ser, rows };
+  const hit = $('#hit');
+  hit.addEventListener('pointermove', e => { const b = hit.getBoundingClientRect(); hoverX = (e.clientX - b.left) / b.width; showHover(); });
+  hit.addEventListener('pointerleave', () => { hoverX = null; showHover(); });
+  showHover();
+  // vue tableau
+  const pointsT = ser.filter((p, i) => i === 0 || p[1] !== ser[i - 1][1]);
+  $('#chartTable').innerHTML = `<table class="data"><thead><tr><th>Heure</th><th class="r">Score si tout est soumis</th><th class="r">Rang</th></tr></thead><tbody>
+    ${pointsT.slice().reverse().map(([t, v]) => `<tr><td>${hhmm(t)}</td><td class="r num">${fmt(v)}</td><td class="r">${ord(1 + rows.filter(r => !r.us && r.score > v).length)}</td></tr>`).join('')}</tbody></table>`;
+}
+function showHover() {
+  const tip = $('#tip'), cross = $('#cross'), hov = $('#hov');
+  if (!chartGeo || hoverX == null || !cross) { tip.classList.remove('on'); cross && cross.setAttribute('visibility', 'hidden'); hov && hov.setAttribute('visibility', 'hidden'); return; }
+  const { X, Y, x0, x1, ser, rows, W } = chartGeo;
+  const t = x0 + Math.min(1, Math.max(0, hoverX)) * (x1 - x0);
+  let v = ser[0][1]; for (const [tt, vv] of ser) { if (tt <= t) v = vv; else break; }
+  const rank = 1 + rows.filter(r => !r.us && r.score > v).length;
+  cross.setAttribute('x1', X(t)); cross.setAttribute('x2', X(t)); cross.setAttribute('visibility', 'visible');
+  hov.setAttribute('cx', X(t)); hov.setAttribute('cy', Y(v)); hov.setAttribute('visibility', 'visible');
+  tip.innerHTML = `<span>${hhmm(t)}</span><b class="num">${fmt(v)} pts</b><span>${ord(rank)} place si tout était soumis</span>`;
+  const svgW = $('#chart').clientWidth, px = X(t) / W * svgW;
+  tip.style.top = `${Y(v) / chartGeo.H * 300 - 70}px`;
+  tip.style.left = px > svgW - 230 ? `${px - 214}px` : `${px + 14}px`;
+  tip.classList.add('on');
+}
+
+/* ---------- villes ---------- */
+function spark(h, c) {
+  const W = 150, H = 42, x0 = S.start, x1 = S.now;
+  const pts0 = h.filter(p => p[0] >= x0);
+  const startC = (h.filter(p => p[0] <= x0).pop() || h[0])[1];
+  const P = [[x0, startC], ...pts0.filter(p => p[0] > x0)];
+  const lo = Math.min(...P.map(p => p[1])), hi = Math.max(...P.map(p => p[1]));
+  const X = t => (t - x0) / (x1 - x0) * (W - 6);
+  const Y = v => hi === lo ? H / 2 : 4 + (v - lo) / (hi - lo) * (H - 8);
+  let d = `M${X(P[0][0])},${Y(P[0][1])}`;
+  for (let i = 1; i < P.length; i++) d += `H${X(P[i][0])}V${Y(P[i][1])}`;
+  d += `H${X(x1)}`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Coût de ${fmt(startC)} à ${fmt(c.best)} depuis 20 h 14">
+    <title>De ${fmt(startC)} à ${fmt(c.best)} depuis 20 h 14</title><path d="${d}"/><circle cx="${X(x1)}" cy="${Y(c.best)}" r="4"/></svg>`;
+}
+function antenna(on) {
+  return `<svg class="ant${on ? ' on' : ''}" viewBox="0 0 48 48" aria-hidden="true">
+    <circle class="burst" cx="24" cy="18" r="4"/>
+    <path class="wave" d="M17 11 A10 10 0 0 0 17 25 M31 11 A10 10 0 0 1 31 25"/>
+    <path class="wave w2" d="M12 6 A17 17 0 0 0 12 30 M36 6 A17 17 0 0 1 36 30"/>
+    <path class="mast" d="M24 18 L18 44 M24 18 L30 44 M20.5 34 H27.5"/><circle class="tip0" cx="24" cy="18" r="3"/></svg>`;
+}
+let citySig = '';
+function renderCities(M) {
+  const all = S.cities;
+  const main = all.filter(c => M.cityPts(c.k, c.best) < 1e6);
+  const maxed = all.filter(c => !main.includes(c));
+  const lost = c => 1e6 - M.cityPts(c.k, c.best);
+  const maxLost = Math.max(1, ...main.map(lost));
+  const now = nowT();
+  const sig = JSON.stringify([main.map(c => [c.best, c.submitted, Math.floor((now - c.mtime) / 60)]), S.runs.map(r => r.city), Math.floor(now / 60), S.lbTime]);
+  if (sig === citySig) return;
+  citySig = sig;
+  const head = `<div class="city-head"><span></span><span>Ville</span><span>Notre coût</span><span>Points perdus face au 1er</span><span>Gagné cette nuit</span><span>Depuis 20 h 14</span><span>Soumission</span></div>`;
+  const rows = main.map(c => {
+    const nRuns = S.runs.filter(r => r.city === c.k).length;
+    const L = lost(c), best = M.othersMin[c.k];
+    const nightEur = c.start - c.best, nightPts = M.cityPts(c.k, c.best) - M.cityPts(c.k, c.start);
+    const pend = c.submitted && c.best < c.submitted ? M.cityPts(c.k, c.best) - M.cityPts(c.k, c.submitted) : 0;
+    return `<div class="city" data-k="${c.k}">
+      <div class="a">${antenna(nRuns > 0)}<div class="dots" title="${nRuns} calcul${nRuns > 1 ? 's' : ''} en cours">${'<i></i>'.repeat(nRuns)}</div></div>
+      <div class="nm"><b>Ville ${c.k}</b><span>${NAMES[c.name] || c.name}</span></div>
+      <div class="cost"><b class="num">${fmt(c.best)}</b><span>dernier gain<br>${ago(now - c.mtime)}</span></div>
+      <div class="lost" title="Le 1er (équipe ${M.leaderOf[c.k]}) est à ${fmt(best)}">
+        <div class="bar"><i style="width:${(100 * L / maxLost).toFixed(1)}%"></i></div>
+        <div class="val"><b class="num">${fmt(L)}</b><span class="num">1er : ${fmt(best)}</span></div></div>
+      <div class="night">${nightEur > 0 ? `<b class="num">▲ +${fmt(nightPts)} pts</b><span class="num">−${fmt(nightEur)} €</span>` : `<b class="none">Pas encore</b>`}</div>
+      <div class="spark-cell">${spark(S.history[c.k] || [[S.start, c.best]], c)}</div>
+      <div class="sub-state">${pend
+        ? `<span class="wait">▲ +${fmt(pend)} pts à soumettre</span><button data-submit="${c.k}">J’ai soumis la ${c.k}</button>`
+        : `<span class="ok" title="Fichier soumis : ${fmt(c.submitted || c.best)}">✓ À jour</span>`}</div>
+    </div>`;
+  }).join('');
+  const mx = maxed.length ? `<p class="maxed">${maxed.length > 1 ? 'Villes' : 'Ville'} ${list(maxed.map(c => c.k))} : déjà au meilleur coût, 1 000 000 pts chacune.</p>` : '';
+  $('#cities').innerHTML = head + rows + mx;
+}
+
+/* ---------- journal ---------- */
+let journalSig = '', journalSeen = null;
+function renderJournal(M) {
+  const ev = [];
+  for (const [k, h] of Object.entries(S.history)) for (let i = 1; i < h.length; i++) {
+    if (h[i][0] < S.start) continue;
+    ev.push({ t: h[i][0], k: +k, before: h[i - 1][1], after: h[i][1] });
+  }
+  ev.sort((a, b) => b.t - a.t);
+  const sig = ev.map(e => e.t + ':' + e.after).join(',');
+  if (sig === journalSig) return;
+  const seen = journalSeen; journalSig = sig; journalSeen = new Set(ev.map(e => e.t + ':' + e.after));
+  $('#journal').innerHTML = ev.length ? ev.slice(0, 9).map(e => {
+    const g = M.cityPts(e.k, e.after) - M.cityPts(e.k, e.before);
+    const fresh = seen && !seen.has(e.t + ':' + e.after);
+    return `<li class="${fresh ? 'fresh' : ''}"><span class="t num">${hhmm(e.t)}</span>
+      <span class="what"><b>Ville ${e.k}</b> à <span class="num" style="display:inline;color:inherit;font-size:inherit">${fmt(e.after)}</span><span class="num">−${fmt(e.before - e.after)} €</span></span>
+      <span class="g num">+${fmt(g)}</span></li>`;
+  }).join('') : `<li class="empty">Aucun gain depuis 20 h 14 pour l’instant.</li>`;
+}
+
+/* ---------- calculs ---------- */
+function renderRuns() {
+  const R = S.runs, now = nowT();
+  const cpu = R.reduce((a, r) => a + r.cpu, 0) / 100;
+  $('#runsSummary').textContent = R.length
+    ? `${R.length} calcul${R.length > 1 ? 's' : ''} sur ${S.cores} cœurs, ${cpu.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} cœurs occupés. Chaque passe dure ${dur(R[0].secs, false)} puis repart du meilleur fichier.`
+    : 'Aucun calcul en cours. Relance ./run_pack.sh pour continuer à gagner des points.';
+  if (!R.length) { $('#runs').innerHTML = ''; return; }
+  const bestOf = Object.fromEntries(S.cities.map(c => [c.k, c.best]));
+  $('#runs').innerHTML = `<table class="data"><thead><tr>
+      <th>Ville</th><th>Graine</th><th>Passe</th><th class="r">Meilleur de la passe</th><th class="r">Coût courant</th>
+      <th class="r">Essais</th><th class="r">Réussites</th><th class="r">Secousses</th><th>Processeur</th></tr></thead><tbody>
+    ${R.map(r => {
+      const l = r.log, el = r.elapsed + (now - S.now);
+      return `<tr>
+        <td><span class="city-tag">${r.city}</span></td>
+        <td class="num">${fmt(r.seed)}</td>
+        <td class="pass"><div class="track"><i data-el="${r.elapsed}" data-secs="${r.secs}" style="width:${Math.min(100, 100 * el / r.secs).toFixed(1)}%"></i></div>
+          <span class="num" data-elt="${r.elapsed}" data-secs="${r.secs}">${dur(el)} sur ${dur(r.secs, false)}</span></td>
+        <td class="r num">${r.best ? fmt(r.best) : '…'}${r.best && r.best <= bestOf[r.city] ? '<span class="rec">record</span>' : ''}</td>
+        <td class="r num">${l ? fmt(l.cur) : '…'}</td>
+        <td class="r num">${l ? `${fmt(l.tries)} <span style="color:var(--ink-3)">(${fmt(l.tries / Math.max(1, l.t))}/s)</span>` : '…'}</td>
+        <td class="r num">${l ? fmt(l.ok) : '…'}</td>
+        <td class="r num">${l ? fmt(l.kicks) : '…'}</td>
+        <td><span class="cpu num"><i><b style="width:${Math.min(100, r.cpu)}%"></b></i>${Math.round(r.cpu)} %</span></td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+/* ---------- horloge (chaque seconde) ---------- */
+function tick() {
+  if (!S) return;
+  const now = nowT();
+  $('#countdown').textContent = now < S.end ? dur(S.end - now) : 'Concours terminé';
+  $('#nightFill').style.width = `${Math.min(100, Math.max(0, 100 * (now - S.start) / (S.end - S.start))).toFixed(2)}%`;
+  for (const i of document.querySelectorAll('[data-el]')) {
+    const el = +i.dataset.el + (now - S.now);
+    i.style.width = `${Math.min(100, 100 * el / +i.dataset.secs).toFixed(1)}%`;
+  }
+  for (const s of document.querySelectorAll('[data-elt]')) {
+    const el = +s.dataset.elt + (now - S.now);
+    s.textContent = `${dur(Math.min(el, +s.dataset.secs))} sur ${dur(+s.dataset.secs, false)}`;
+  }
+}
+
+/* ---------- impulsions quand un meilleur coût tombe ---------- */
+function pulses(M) {
+  const cur = Object.fromEntries(S.cities.map(c => [c.k, c.best]));
+  if (prevBest && !reduced) {
+    let any = false;
+    for (const [k, c] of Object.entries(cur)) if (prevBest[k] && c < prevBest[k]) {
+      any = true;
+      const svg = document.querySelector(`.city[data-k="${k}"] .ant`);
+      if (svg) { svg.classList.remove('pulse'); svg.getBoundingClientRect(); svg.classList.add('pulse'); }
+    }
+    if (any) for (const b of document.querySelectorAll('.ranges .burst')) { b.classList.remove('go'); b.getBoundingClientRect(); b.classList.add('go'); }
+  }
+  prevBest = cur;
+}
+
+function render() {
+  const M = model();
+  renderHero(M); renderLadder(M); renderChart(M); renderCities(M); renderJournal(M); renderRuns(); pulses(M); tick();
+  document.title = `${fmt(M.live.me.score)} pts, ${ord(M.live.me.rank)} : équipe 12`;
+}
+
+async function poll() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    S = await r.json();
+    skew = S.now - Date.now() / 1000;
+    $('#live').classList.remove('off'); $('#liveText').textContent = `En direct, ${hhmm(S.now)}`;
+    render();
+  } catch (e) {
+    $('#live').classList.add('off');
+    $('#liveText').textContent = 'Hors ligne : relance python3 dashboard.py';
+  }
+  setTimeout(poll, 3000);
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-submit]');
+  if (!b) return;
+  b.disabled = true; b.textContent = 'Enregistrement…';
+  await fetch('/api/submitted', { method: 'POST', body: JSON.stringify({ k: +b.dataset.submit }) });
+  citySig = ''; const r = await fetch('/api/state', { cache: 'no-store' }); S = await r.json(); render();
+});
+$('#tableToggle').addEventListener('click', () => {
+  showTable = !showTable;
+  $('#chartTable').hidden = !showTable; $('.chart-wrap').hidden = showTable;
+  $('#tableToggle').textContent = showTable ? 'Voir la courbe' : 'Voir en tableau';
+  $('#tableToggle').setAttribute('aria-pressed', showTable);
+  if (!showTable && S) render();
+});
+$('#openLb').addEventListener('click', () => { $('#lbMsg').textContent = ''; $('#lbDialog').showModal(); $('#lbText').focus(); });
+$('#lbCancel').addEventListener('click', () => $('#lbDialog').close());
+$('#lbSave').addEventListener('click', async () => {
+  const r = await fetch('/api/leaderboard', { method: 'POST', body: $('#lbText').value });
+  const j = await r.json();
+  if (!r.ok) { $('#lbMsg').textContent = j.error; return; }
+  $('#lbMsg').textContent = `Classement mis à jour : ${j.teams} équipes.`;
+  $('#lbText').value = ''; citySig = '';
+  const s = await fetch('/api/state', { cache: 'no-store' }); S = await s.json(); render();
+  setTimeout(() => $('#lbDialog').close(), 900);
+});
+addEventListener('resize', () => S && renderChart(model()));
+setInterval(tick, 1000);
+poll();
+</script>
+</body>
+</html>

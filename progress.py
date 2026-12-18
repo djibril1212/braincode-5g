@@ -8,8 +8,8 @@ import re
 import time
 
 # Meilleurs coûts du classement (équipe en tête, 15/12) : à mettre à jour si besoin
-LEADER = {1: 21_000, 2: 45_000, 3: 26_585_000, 4: 28_660_000,  # classement du 17/12 13h36
-          5: 163_995_000, 6: 24_165_000, 7: 137_739_000}
+LEADER = {1: 21_000, 2: 45_000, 3: 26_585_000, 4: 28_660_000,  # classement du 17/12 20h14
+          5: 163_990_000, 6: 24_165_000, 7: 137_729_000}
 START = {}
 
 
